@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk To Yourself</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 50px;
+            background-color: beige;
+            color: black;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Talk To Yourself</h1>
+    <p>Sometimes, the most important conversations you have are with yourself. Take a moment to reflect on your thoughts and feelings. </p>
+    <div id="chat-container" style="max-width:400px;margin:40px auto;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);padding:20px;">
+    <h2 style="text-align:center;">Chat With Yourself</h2>
+    <div id="chat-window" style="height:200px;overflow-y:auto;border:1px solid #ccc;padding:10px;margin-bottom:10px;background:#fafafa;"></div>
+    <div style="display:flex;gap:10px;">
+        <textarea id="user-message" rows="2" placeholder="Write your thoughts here..." style="flex:1;padding:8px;"></textarea>
+        <button id="send-btn" style="padding:8px 16px;">Send</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:10px;">
+        <textarea id="answer-message" rows="2" placeholder="Answer yourself here..." style="flex:1;padding:8px;"></textarea>
+        <button id="answer-btn" style="padding:8px 16px;">Answer</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:15px;">
+        <button id="new-chat-btn" style="padding:8px 16px;background-color:#4CAF50;color:white;border:none;border-radius:4px;cursor:pointer;">New Chat</button>
+    </div>
+</div>
+<!-- Replace all existing script tags with this single script block -->
+<script>
+    const chatWindow = document.getElementById('chat-window');
+const userMessage = document.getElementById('user-message');
+const answerMessage = document.getElementById('answer-message');
+
+function initChat() {
+    loadSavedContent();
+    setupEventListeners();
+}
+
+function loadSavedContent() {
+    const savedMessages = localStorage.getItem('chatMessages');
+    const savedUserDraft = localStorage.getItem('userDraft');
+    const savedAnswerDraft = localStorage.getItem('answerDraft');
+
+    if (savedMessages) {
+        chatWindow.innerHTML = savedMessages;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    if (savedUserDraft) userMessage.value = savedUserDraft;
+    if (savedAnswerDraft) answerMessage.value = savedAnswerDraft;
+}
+
+function setupEventListeners() {
+    userMessage.oninput = () => localStorage.setItem('userDraft', userMessage.value);
+    answerMessage.oninput = () => localStorage.setItem('answerDraft', answerMessage.value);
+    
+    document.getElementById('send-btn').onclick = sendMessage;
+    document.getElementById('answer-btn').onclick = sendAnswer;
+    document.getElementById('new-chat-btn').onclick = startNewChat;
+}
+
+function sendMessage() {
+    const msg = userMessage.value.trim();
+    if (msg) {
+        addMessageToChat('You', msg, 'left');
+        userMessage.value = '';
+        localStorage.removeItem('userDraft');
+    }
+}
+
+function sendAnswer() {
+    const msg = answerMessage.value.trim();
+    if (msg) {
+        addMessageToChat('Your Answer', msg, 'right', '#0077cc');
+        answerMessage.value = '';
+        localStorage.removeItem('answerDraft');
+    }
+}
+
+function addMessageToChat(sender, message, alignment, color = 'inherit') {
+    const msgDiv = document.createElement('div');
+    msgDiv.textContent = `${sender}: ${message}`;
+    msgDiv.style.margin = '5px 0';
+    msgDiv.style.textAlign = alignment;
+    msgDiv.style.color = color;
+    chatWindow.appendChild(msgDiv);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    localStorage.setItem('chatMessages', chatWindow.innerHTML);
+}
+
+function startNewChat() {
+    if (confirm('Are you sure you want to start a new chat? This will clear all current messages.')) {
+        chatWindow.innerHTML = '';
+        userMessage.value = '';
+        answerMessage.value = '';
+        localStorage.removeItem('chatMessages');
+        localStorage.removeItem('userDraft');
+        localStorage.removeItem('answerDraft');
+    }
+}
+
+// Initialize the chat when the page loads
+window.onload = initChat;
+
+// Prevent form submission
+document.addEventListener('submit', (e) => e.preventDefault());
+</script>
+</body>
+</html>
